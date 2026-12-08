@@ -345,7 +345,7 @@ export function createUI({
     } else if (isSideTrail(properties)) {
       notice = `<div class="side-note"><b>${escapeHtml(
         trailTypeLabel(properties)
-      )}</b><br>This is a side trail. It is shown for exploration and connectivity, but it does not count toward Ridge Trail completion.</div>`;
+      )}</b><br>This is a side trail. It is shown for exploration and connectivity, but it does not count towards the main Ridge Trail mileage.</div>`;
     }
 
     const bike = properties.Bike_Permissions || "Unknown";

@@ -1,12 +1,11 @@
 const TYPE_LABELS = {
   Primary: "Primary Trail",
   Restricted: "Primary Trail with Restricted Access",
-  Connector: "Connector Trail",
+  Access: "Access Trail",
+  Alternate: "Alternate Trail",
   Spur: "Spur Trail",
   Parallel: "Parallel Trail"
 };
-
-const SIDE_TRAIL_TYPES = new Set(["Connector", "Spur", "Parallel"]);
 
 export function milesFor(properties = {}) {
   const miles = Number(properties.Calculated_Mileage ?? 0);
@@ -29,8 +28,14 @@ export function isCompletionEligible(properties) {
   return isPrimary(properties) || isRestricted(properties);
 }
 
+// A side trail is any trail that does not count toward main Ridge Trail
+// mileage, which is exactly what the note in the detail panel tells the
+// visitor. Working this out from isCompletionEligible, rather than keeping a
+// separate list of the side trail types, means that renaming a type in ArcGIS
+// cannot silently drop that note. Connector was renamed to Access and
+// Alternate, which is what prompted this.
 export function isSideTrail(properties) {
-  return SIDE_TRAIL_TYPES.has(trailTypeCode(properties));
+  return !isCompletionEligible(properties);
 }
 
 export function trailTypeLabel(properties = {}) {
