@@ -42,9 +42,29 @@ test("trail rules keep Primary and Restricted completion-eligible", () => {
   assert.equal(isCompletionEligible({ Trail_Type: "Primary" }), true);
   assert.equal(isCompletionEligible({ Trail_Type: "Restricted" }), true);
   assert.equal(isCompletionEligible({ Trail_Type: "Spur" }), false);
-  assert.equal(isSideTrail({ Trail_Type: "Connector" }), true);
+  assert.equal(isSideTrail({ Trail_Type: "Access" }), true);
+  assert.equal(isSideTrail({ Trail_Type: "Alternate" }), true);
   assert.equal(isSideTrail({ Trail_Type: "Parallel" }), true);
+  assert.equal(isSideTrail({ Trail_Type: "Primary" }), false);
   assert.equal(trailTypeLabel({ Trail_Type: "Restricted" }), "Primary Trail with Restricted Access");
+  assert.equal(trailTypeLabel({ Trail_Type: "Access" }), "Access Trail");
+  assert.equal(trailTypeLabel({ Trail_Type: "Alternate" }), "Alternate Trail");
+});
+
+test("a trail type the app has not seen before is still treated as a side trail", () => {
+  // Trail_Type is renamed in ArcGIS from time to time, and the app reads that
+  // layer live. An unfamiliar type must still get the side trail note rather
+  // than silently losing it.
+  assert.equal(isCompletionEligible({ Trail_Type: "Something_New" }), false);
+  assert.equal(isSideTrail({ Trail_Type: "Something_New" }), true);
+  assert.equal(trailTypeLabel({ Trail_Type: "Something_New" }), "Something_New");
+});
+
+test("the side trail note says side trails add no main Ridge Trail mileage", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const ui = await readFile(new URL("../src/ui.js", import.meta.url), "utf8");
+
+  assert.ok(ui.includes("This is a side trail. It is shown for exploration and connectivity, but it does not count towards the main Ridge Trail mileage."));
 });
 
 test("mileage rejects invalid or negative values", () => {
